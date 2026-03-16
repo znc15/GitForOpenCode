@@ -1,0 +1,27 @@
+{
+  "name": "opencode-git-check",
+  "version": "0.1.1",
+  "description": "OpenCode 插件：一键检查暂存区代码质量并创建规范化 git commit",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.0.0"
+  },
+  "dependencies": {
+    "@opencode-ai/sdk": "^1.2.27",
+    "zod": "^4.1.8"
+  },
+  "devDependencies": {
+    "@opencode-ai/plugin": "^1.2.27",
+    "typescript": "^5.8.3"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT"
+}
