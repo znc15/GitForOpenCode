@@ -1,6 +1,6 @@
 {
   "name": "opencode-git-check",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "OpenCode 插件：一键检查暂存区代码质量并创建规范化 git commit",
   "type": "module",
   "main": "./dist/index.js",
