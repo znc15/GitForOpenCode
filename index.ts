@@ -4,6 +4,7 @@ import { runPreCommitChecks } from "./lib/checks.js";
 import { executeCommit } from "./lib/commit.js";
 import { scanWorkingTree, formatScanReport } from "./lib/scanner.js";
 import { stageFiles, stageAll } from "./lib/stage.js";
+import { scanForIgnore, formatIgnoreScanReport, writeGitignore } from "./lib/ignore.js";
 import type { CheckReport } from "./lib/checks.js";
 
 function formatCheckReport(report: CheckReport): string {
@@ -149,6 +150,25 @@ const COMMIT_TEMPLATE_EN =
   "5. Call git_commit tool to execute the commit\n\n" +
   "IMPORTANT: Do NOT git push. Local commit only.";
 
+const GITIGNORE_TEMPLATE =
+  "请按以下流程分析项目并生成 .gitignore：\n\n" +
+  "## 第一步：扫描项目\n" +
+  "调用 gitignore_scan 工具扫描项目结构，获取分析报告。\n\n" +
+  "## 第二步：分析报告\n" +
+  "根据扫描报告中的建议，结合你对项目的理解：\n" +
+  "- 审查每条建议是否合理\n" +
+  "- 判断是否有遗漏的忽略规则（比如项目特有的临时文件、缓存目录等）\n" +
+  "- 如果项目已有 .gitignore，分析哪些规则需要新增，哪些已经覆盖\n" +
+  "- 向用户展示完整的分析结论和建议的 .gitignore 内容\n\n" +
+  "## 第三步：确认并写入\n" +
+  "向用户展示最终的 .gitignore 内容，获得确认后：\n" +
+  "- 调用 gitignore_write 工具写入 .gitignore 文件\n" +
+  "- 如果用户希望调整，根据反馈修改后再写入\n\n" +
+  "注意事项：\n" +
+  "- 生成的 .gitignore 应该按类别分组，每组有注释说明\n" +
+  "- 如果已有 .gitignore，在现有内容基础上补充，不要删除用户已有的规则\n" +
+  "- 优先保守策略：宁可多忽略也不要遗漏应忽略的文件";
+
 const plugin: Plugin = async (ctx) => {
   return {
     config: async (opencodeConfig) => {
@@ -162,6 +182,11 @@ const plugin: Plugin = async (ctx) => {
       opencodeConfig.command["commit:en"] = {
         template: COMMIT_TEMPLATE_EN,
         description: "One-click scan, classify, check and commit (English, no push)",
+      };
+
+      opencodeConfig.command["gitignore"] = {
+        template: GITIGNORE_TEMPLATE,
+        description: "分析项目结构，智能生成/更新 .gitignore",
       };
     },
 
@@ -247,6 +272,40 @@ const plugin: Plugin = async (ctx) => {
           } else {
             return `提交失败:\n\n${result.message}`;
           }
+        },
+      }),
+
+      gitignore_scan: tool({
+        description:
+          "扫描项目结构，分析应添加到 .gitignore 的文件和目录。" +
+          "自动检测语言/框架（Node.js、Python、Rust、Go、Java 等）、" +
+          "编辑器配置、AI 工具产物、构建输出、系统文件等，" +
+          "返回当前 .gitignore 状态和建议新增的忽略规则。",
+        args: {},
+        async execute(_args, context) {
+          const worktree = context.worktree;
+          const $ = ctx.$ as Parameters<typeof scanForIgnore>[0];
+          const report = await scanForIgnore($, worktree);
+          return formatIgnoreScanReport(report);
+        },
+      }),
+
+      gitignore_write: tool({
+        description:
+          "将指定内容写入项目的 .gitignore 文件。" +
+          "应在 gitignore_scan 分析并经用户确认后调用。",
+        args: {
+          content: tool.schema
+            .string()
+            .describe("完整的 .gitignore 文件内容"),
+        },
+        async execute(args, context) {
+          const worktree = context.worktree;
+          const $ = ctx.$ as Parameters<typeof writeGitignore>[0];
+          const result = await writeGitignore($, worktree, args.content);
+          return result.success
+            ? `${result.message}`
+            : `${result.message}`;
         },
       }),
     },

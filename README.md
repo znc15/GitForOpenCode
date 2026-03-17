@@ -33,6 +33,7 @@
 | ------------ | ------------------------------------------- |
 | `/commit`    | 一键提交（中文提交信息，不推送到远程）      |
 | `/commit:en` | One-click commit (English message, no push) |
+| `/gitignore` | 分析项目结构，智能生成 / 更新 .gitignore    |
 
 ---
 
@@ -65,6 +66,8 @@
 | `git_stage`        | 暂存文件到 git 暂存区，支持全部暂存或指定文件列表   |
 | `pre_commit_check` | 检查暂存区代码质量（敏感信息、调试语句、冲突标记等）|
 | `git_commit`       | 使用指定的提交信息执行 git commit（仅本地，不推送） |
+| `gitignore_scan`   | 扫描项目结构，检测应忽略的文件和目录                |
+| `gitignore_write`  | 将指定内容写入 .gitignore 文件                      |
 
 ---
 
@@ -105,6 +108,31 @@
 - 发现严重问题 — 中止提交，列出问题及修复建议
 - 发现改进建议 — 列出建议，继续提交流程
 - 代码质量良好 — 确认审查通过，进入提交步骤
+
+---
+
+## 智能 .gitignore 生成
+
+执行 `/gitignore` 后，插件自动分析项目并生成合适的忽略规则：
+
+```
+扫描项目结构 --> AI 分析建议 --> 确认后写入 .gitignore
+```
+
+自动检测以下类别：
+
+| 类别     | 检测内容                                                       |
+| -------- | -------------------------------------------------------------- |
+| 依赖     | `node_modules/`、`vendor/`、`.bundle/` 等包管理器依赖目录      |
+| 构建产物 | `dist/`、`build/`、`target/`、`.next/`、`.nuxt/`、`.turbo/` 等 |
+| 编辑器   | `.idea/`、`.vscode/`、Sublime Text、Vim 临时文件等             |
+| 操作系统 | `.DS_Store`、`Thumbs.db`、`desktop.ini`                        |
+| AI 工具  | `.sisyphus/`、`.cursor/`、`.claude/`、`.aider*`、`.copilot/`   |
+| 运行时   | `__pycache__/`、`.venv/`、`.terraform/` 等                     |
+| 测试     | `coverage/`、`.nyc_output/` 等覆盖率报告目录                   |
+| 其他     | `.env` 环境变量、`*.log` 日志文件、`*.tgz` 压缩包等           |
+
+支持的语言 / 框架：Node.js、Python、Rust、Go、Java、Kotlin、PHP、Ruby、Swift、TypeScript。
 
 ---
 
