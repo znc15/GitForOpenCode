@@ -6,6 +6,7 @@ import { scanWorkingTree, formatScanReport } from "./lib/scanner.js";
 import { stageFiles, stageAll } from "./lib/stage.js";
 import { scanForIgnore, formatIgnoreScanReport, writeGitignore } from "./lib/ignore.js";
 import type { CheckReport } from "./lib/checks.js";
+import { resolveShell } from "./lib/exec.js";
 
 function formatCheckReport(report: CheckReport): string {
   const lines: string[] = [];
@@ -199,7 +200,7 @@ const plugin: Plugin = async (ctx) => {
         args: {},
         async execute(_args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof scanWorkingTree>[0];
+          const $ = resolveShell(ctx.$);
           const report = await scanWorkingTree($, worktree);
           return formatScanReport(report);
         },
@@ -220,7 +221,7 @@ const plugin: Plugin = async (ctx) => {
         },
         async execute(args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof stageAll>[0];
+          const $ = resolveShell(ctx.$);
 
           if (args.mode === "all") {
             const result = await stageAll($, worktree);
@@ -247,7 +248,7 @@ const plugin: Plugin = async (ctx) => {
         args: {},
         async execute(_args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof runPreCommitChecks>[0];
+          const $ = resolveShell(ctx.$);
           const report = await runPreCommitChecks($, worktree);
           return formatCheckReport(report);
         },
@@ -264,7 +265,7 @@ const plugin: Plugin = async (ctx) => {
         },
         async execute(args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof executeCommit>[0];
+          const $ = resolveShell(ctx.$);
           const result = await executeCommit($, worktree, args.message);
 
           if (result.success) {
@@ -284,7 +285,7 @@ const plugin: Plugin = async (ctx) => {
         args: {},
         async execute(_args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof scanForIgnore>[0];
+          const $ = resolveShell(ctx.$);
           const report = await scanForIgnore($, worktree);
           return formatIgnoreScanReport(report);
         },
@@ -301,7 +302,7 @@ const plugin: Plugin = async (ctx) => {
         },
         async execute(args, context) {
           const worktree = context.worktree;
-          const $ = ctx.$ as Parameters<typeof writeGitignore>[0];
+          const $ = resolveShell(ctx.$);
           const result = await writeGitignore($, worktree, args.content);
           return result.success
             ? `${result.message}`
